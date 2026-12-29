@@ -1,1 +1,1 @@
-org.jboss.aerogear.keycloak.metrics.MetricsEventListenerFactory
+nl.w0ut3r.keycloak.metrics.MetricsEventListenerFactory

@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>keycloak-metrics-spi</artifactId>
-    <groupId>org.jboss.aerogear</groupId>
+    <groupId>nl.w0ut3r.keycloak.metrics</groupId>
     <packaging>jar</packaging>
     <version>6.0.1-SNAPSHOT</version>
 

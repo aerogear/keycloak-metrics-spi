@@ -51,16 +51,16 @@ No need to add `.dodeploy`.
 
 ```
 # On build stage
-COPY keycloak-metrics-spi.jar /opt/keycloak/providers/
+COPY keycloak-metrics-spi-*.jar /opt/keycloak/providers/
 
 # On run stage
-COPY keycloak-metrics-spi.jar /opt/keycloak/providers/
+COPY keycloak-metrics-spi-*.jar /opt/keycloak/providers/
 
 ```
 If not copied to both stages keycloak will complain 
 ```
 ERROR: Failed to start quarkus
-ERROR: Failed to open /opt/keycloak/lib/../providers/keycloak-metrics-spi.jar
+ERROR: Failed to open /opt/keycloak/lib/../providers/keycloak-metrics-spi-<version>.jar
 ```
 The endpoint for the metrics is `<url>/<http_relative_path>/realms/<realm>/metrics`
 

@@ -1,4 +1,4 @@
-package org.jboss.aerogear.keycloak.metrics;
+package nl.w0ut3r.keycloak.metrics;
 
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;

@@ -1,16 +1,16 @@
-package org.jboss.aerogear.keycloak.metrics;
+package nl.w0ut3r.keycloak.metrics;
 
 import org.keycloak.Config;
+import org.keycloak.events.EventListenerProvider;
+import org.keycloak.events.EventListenerProviderFactory;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.KeycloakSessionFactory;
-import org.keycloak.services.resource.RealmResourceProvider;
-import org.keycloak.services.resource.RealmResourceProviderFactory;
 
-public class MetricsEndpointFactory implements RealmResourceProviderFactory {
+public class MetricsEventListenerFactory implements EventListenerProviderFactory {
 
     @Override
-    public RealmResourceProvider create(KeycloakSession session) {
-        return new MetricsEndpoint();
+    public EventListenerProvider create(KeycloakSession session) {
+        return new MetricsEventListener(session.realms());
     }
 
     @Override
@@ -25,11 +25,11 @@ public class MetricsEndpointFactory implements RealmResourceProviderFactory {
 
     @Override
     public void close() {
-        // nothing to close
+        // nothing to do
     }
 
     @Override
     public String getId() {
-        return MetricsEndpoint.ID;
+        return MetricsEventListener.ID;
     }
 }

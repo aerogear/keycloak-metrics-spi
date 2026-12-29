@@ -49,7 +49,7 @@
       }
     ]
   },
-  "description": "Dashboard of Keycloak metrics exported with Keycloak Metrics SPIhttps://github.com/aerogear/keycloak-metrics-spi",
+  "description": "Dashboard of Keycloak metrics exported with Keycloak Metrics SPIhttps://github.com/Wouter-M/keycloak-metrics-spi",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "gnetId": 10441,

@@ -1,4 +1,4 @@
-package org.jboss.aerogear.keycloak.metrics;
+package nl.w0ut3r.keycloak.metrics;
 
 import io.prometheus.client.CollectorRegistry;
 import org.hamcrest.MatcherAssert;

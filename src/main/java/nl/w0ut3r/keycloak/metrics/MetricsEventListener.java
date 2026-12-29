@@ -1,4 +1,4 @@
-package org.jboss.aerogear.keycloak.metrics;
+package nl.w0ut3r.keycloak.metrics;
 
 import org.jboss.logging.Logger;
 import org.keycloak.events.Event;
