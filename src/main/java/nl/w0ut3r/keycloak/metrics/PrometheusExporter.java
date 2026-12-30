@@ -37,6 +37,7 @@ public final class PrometheusExporter {
     private final static String USER_EVENT_PREFIX = "keycloak_user_event_";
     private final static String ADMIN_EVENT_PREFIX = "keycloak_admin_event_";
     private final static String PROVIDER_KEYCLOAK_OPENID = "keycloak";
+    private final static String UNKNOWN_CLIENT_ID = "unknown";
 
     private final static String PROMETHEUS_PUSHGATEWAY_GROUPINGKEY_INSTANCE = "PROMETHEUS_GROUPING_KEY_INSTANCE";
     private final static Pattern PROMETHEUS_PUSHGATEWAY_GROUPINGKEY_INSTANCE_ENVVALUE_PATTERN = Pattern.compile("ENVVALUE:(.+?)");
@@ -314,9 +315,11 @@ public final class PrometheusExporter {
      */
     public void recordLoginError(final Event event, RealmProvider realmProvider) {
         final String provider = getIdentityProvider(event);
+        final String realmName = nullToEmpty(getRealmName(event.getRealmId(), realmProvider));
+        final String clientId = getClientIdOrUnknown(event, realmProvider);
 
-        totalLoginAttempts.labels(nullToEmpty(getRealmName(event.getRealmId(), realmProvider)), provider, nullToEmpty(event.getClientId())).inc();
-        totalFailedLoginAttempts.labels(nullToEmpty(getRealmName(event.getRealmId(), realmProvider)), provider, nullToEmpty(event.getError()), nullToEmpty(event.getClientId())).inc();
+        totalLoginAttempts.labels(realmName, provider, clientId).inc();
+        totalFailedLoginAttempts.labels(realmName, provider, nullToEmpty(event.getError()), clientId).inc();
         pushAsync();
     }
 
@@ -341,8 +344,10 @@ public final class PrometheusExporter {
      */
     public void recordClientLoginError(final Event event, RealmProvider realmProvider) {
         final String provider = getIdentityProvider(event);
+        final String realmName = nullToEmpty(getRealmName(event.getRealmId(), realmProvider));
+        final String clientId = getClientIdOrUnknown(event, realmProvider);
 
-        totalFailedClientLoginAttempts.labels(nullToEmpty(getRealmName(event.getRealmId(), realmProvider)), provider, nullToEmpty(event.getError()), nullToEmpty(event.getClientId())).inc();
+        totalFailedClientLoginAttempts.labels(realmName, provider, nullToEmpty(event.getError()), clientId).inc();
         pushAsync();
     }
 
@@ -498,6 +503,19 @@ public final class PrometheusExporter {
             return realm.getName();
         }
         return null;
+    }
+
+    private String getClientIdOrUnknown(Event event, RealmProvider realmProvider) {
+        final String clientId = event.getClientId();
+        if (clientId == null || clientId.isEmpty() || event.getRealmId() == null) {
+            return nullToEmpty(clientId);
+        }
+
+        final RealmModel realm = realmProvider.getRealm(event.getRealmId());
+        if (realm == null || realm.getClientByClientId(clientId) == null) {
+            return UNKNOWN_CLIENT_ID;
+        }
+        return clientId;
     }
     /**
      * Write the Prometheus formatted values of all counters and

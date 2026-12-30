@@ -37,6 +37,7 @@ public class PrometheusExporterTest {
     public void setupRealmProvider() {
         RealmModel realm = mock(RealmModel.class);
         when(realm.getName()).thenReturn(DEFAULT_REALM_NAME);
+        when(realm.getClientByClientId("THE_CLIENT_ID")).thenReturn(mock(org.keycloak.models.ClientModel.class));
         when(realmProvider.getRealm(DEFAULT_REALM_ID)).thenReturn(realm);
         RealmModel otherRealm = mock(RealmModel.class);
         when(otherRealm.getName()).thenReturn("OTHER_REALM");
@@ -199,6 +200,16 @@ public class PrometheusExporterTest {
         PrometheusExporter.instance().recordClientLogin(event2, realmProvider);
         assertMetric("keycloak_client_logins", 1, tuple("provider", "keycloak"), tuple("client_id", "THE_CLIENT_ID"));
         assertMetric("keycloak_client_logins", 1, tuple("provider", "THE_ID_PROVIDER"), tuple("client_id", "THE_CLIENT_ID"));
+    }
+
+    @Test
+    public void shouldUseOneClientLabelForUnknownClientLoginErrors() throws IOException {
+        PrometheusExporter exporter = PrometheusExporter.instance();
+
+        exporter.recordClientLoginError(createEvent(EventType.CLIENT_LOGIN_ERROR, DEFAULT_REALM_ID, "unknown-client-1", "client_not_found"), realmProvider);
+        exporter.recordClientLoginError(createEvent(EventType.CLIENT_LOGIN_ERROR, DEFAULT_REALM_ID, "unknown-client-2", "client_not_found"), realmProvider);
+
+        assertMetric("keycloak_failed_client_login_attempts", 2, tuple("provider", "keycloak"), tuple("error", "client_not_found"), tuple("client_id", "unknown"));
     }
 
     @Test
